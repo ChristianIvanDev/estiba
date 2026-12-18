@@ -429,16 +429,18 @@ export function acomodar(todas: Pieza[], c: Contenedor): Resultado {
 
   const cargas: CargaContenedor[] = [];
   while (pendientes.length && cargas.length < MAX_CONTENEDORES) {
-    let mejor: { cajas: Caja[]; fuera: number[]; vol: number } | null = null;
-    for (const e of ESTRATEGIAS) {
+    const pruebas = ESTRATEGIAS.map((e) => {
       const r = llenar(ordenarPiezas(pendientes, todas, e.orden), todas, c, e.pref);
-      const vol = r.cajas.reduce((s, b) => s + b.l * b.a * b.h, 0);
-      const kg = r.cajas.reduce((s, b) => s + b.peso, 0);
-      const mejorKg = mejor ? mejor.cajas.reduce((s, b) => s + b.peso, 0) : -1;
-      if (!mejor || vol > mejor.vol + EPS || (Math.abs(vol - mejor.vol) <= EPS && kg > mejorKg)) mejor = { ...r, vol };
-    }
+      const carga = armarCarga(r.cajas, todas, c);
+      return { ...r, carga, desvio: Math.abs(carga.cg.x - c.largo / 2) };
+    });
+    // Gana la que mete más volumen; entre las que casi empatan (0.5 %), la de peso más centrado
+    const maxVol = Math.max(...pruebas.map((p) => p.carga.volumen));
+    const mejor = pruebas
+      .filter((p) => p.carga.volumen >= maxVol * 0.995 - EPS)
+      .sort((a, b) => b.cajas.length - a.cajas.length || a.desvio - b.desvio || b.carga.peso - a.carga.peso)[0];
     if (!mejor || !mejor.cajas.length) break; // nada entra: no debería pasar tras el filtro
-    cargas.push(armarCarga(mejor.cajas, todas, c));
+    cargas.push(mejor.carga);
     pendientes = mejor.fuera.sort((a, b) => a - b);
   }
   for (const i of pendientes) sinLugar.push({ pieza: i, renglon: todas[i].renglon, n: todas[i].n, motivo: 'limite' });
