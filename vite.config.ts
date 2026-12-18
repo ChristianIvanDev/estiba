@@ -30,7 +30,8 @@ export default defineConfig({
   // Publicado en GitHub Pages bajo /estiba/
   base: process.env.GITHUB_PAGES ? '/estiba/' : '/',
   plugins: [react(), politica()],
-  build: { sourcemap: false },
+  // three.js pesa casi todo el paquete; se queda en uno solo porque el visor se usa desde el inicio
+  build: { sourcemap: false, chunkSizeWarningLimit: 800 },
   worker: { format: 'es' },
   test: { environment: 'node' },
 });
