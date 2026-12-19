@@ -8,6 +8,7 @@ import { Editor } from './components/Editor';
 import { Visor, type Vista } from './components/Visor';
 import { Hoja, resumenFuera } from './components/Hoja';
 import { fmt, pct } from './formato';
+import { Aviso, abrirDescargo } from './components/Aviso';
 
 const PREFIJO = '#p=';
 
@@ -339,6 +340,10 @@ export function App() {
             <button type="button" className="enlace" onClick={() => setPrivacidad(true)}>
               Aviso de privacidad
             </button>{' '}
+            ·{' '}
+            <button type="button" className="enlace" onClick={abrirDescargo}>
+              Descargo de responsabilidad
+            </button>{' '}
             · <a href="https://github.com/ChristianIvanDev/estiba" target="_blank" rel="noopener noreferrer">Código</a>
           </p>
         </footer>
@@ -347,6 +352,15 @@ export function App() {
       {resultado && resultado.cargas.length > 0 && <Hoja contenedor={contenedor} resultado={resultado} renglones={renglones} enlace={`${location.origin}${location.pathname}`} />}
 
       <Privacidad abierto={privacidad} cerrar={() => setPrivacidad(false)} />
+      <Aviso
+        clave="estiba:descargo:v1"
+        nombre="Estiba"
+        fuenteOficial="la naviera, tu agente de carga, la placa CSC del contenedor y la persona responsable de la estiba"
+        especificos={[
+          <><strong>El acomodo es una propuesta geométrica.</strong> No calcula la sujeción, el trincado, la distribución de peso por eje ni el centro de gravedad, y no sustituye un plan de estiba revisado.</>,
+          <><strong>Las medidas de los contenedores son de referencia.</strong> Cada contenedor puede variar; valen su placa y lo que diga la naviera.</>,
+        ]}
+      />
       <div className="toast" role="status" aria-live="polite">
         {aviso && <p>{aviso}</p>}
       </div>
@@ -378,7 +392,7 @@ function Privacidad({ abierto, cerrar }: { abierto: boolean; cerrar: () => void 
   return (
     <dialog ref={ref} className="dialogo" onClose={cerrar} aria-labelledby="titulo-privacidad">
       <h2 id="titulo-privacidad">Aviso de privacidad</h2>
-      <p>Estiba no pide datos personales ni tiene cuentas, cookies, analítica o servidor propio. La carga que capturas se procesa solo en tu navegador.</p>
+      <p>Estiba no pide datos personales ni tiene cuentas, cookies, analítica o servidor propio. La carga que capturas se procesa solo en tu navegador. Lo único que se guarda, en tu propio navegador, es la fecha en que aceptaste el descargo de responsabilidad, para no volver a pedírtelo.</p>
       <p>El plan se guarda en la dirección de la página, después del signo #. Esa parte no se manda a ningún servidor: solo la ve quien tenga el enlace. Si lo compartes, quien lo abra verá la misma carga.</p>
       <p>Los archivos CSV que importas se leen en tu equipo y no se suben. El sitio se publica en GitHub Pages, que como cualquier servidor web puede registrar la dirección IP de quien lo visita.</p>
       <p>Como no guardamos datos tuyos, no hay nada que consultar, corregir o borrar (derechos ARCO). Dudas: abre un reporte en el repositorio del proyecto.</p>

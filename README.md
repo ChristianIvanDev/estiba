@@ -62,9 +62,13 @@ El cálculo corre en un **Web Worker**, así que la página no se congela: 1,500
 
 Es una heurística: no garantiza el acomodo óptimo, y con cargas muy justas puede pedir un contenedor más de los necesarios. Tampoco sustituye la revisión de quien estiba ni el trincado.
 
+## Descargo de responsabilidad
+
+Estiba propone un acomodo geométrico; no calcula sujeción, trincado ni distribución de peso, y no sustituye un plan de estiba revisado. Las medidas de los contenedores son de referencia. Confirma siempre con la naviera, tu agente de carga y la placa CSC del contenedor. Se usa bajo tu responsabilidad, tal cual y sin garantía. La página pide aceptar este aviso antes de usarla.
+
 ## Privacidad y seguridad
 
-- No hay cuentas, cookies, analítica, base de datos ni servidor propio. La carga se procesa solo en tu navegador.
+- No hay cuentas, cookies, analítica, base de datos ni servidor propio. La carga se procesa solo en tu navegador. Lo único que se guarda, en tu propio navegador, es la fecha en que aceptaste el descargo de responsabilidad, para no volver a pedírtelo.
 - El plan vive en la parte de la dirección después del `#`, que el navegador nunca manda al servidor. Al abrir un enlace, cada valor se limpia y se acota antes de usarse.
 - El CSV se lee en tu equipo. Al exportar, las celdas que empiezan con `=`, `+`, `-` o `@` se protegen para que Excel no las tome como fórmulas.
 - La página tiene un aviso de privacidad en el pie. Las fuentes se sirven desde el mismo sitio.

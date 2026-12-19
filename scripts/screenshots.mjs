@@ -70,6 +70,8 @@ async function pestana({ width, height, mobile = false }) {
     return r.result?.value;
   };
   await send('Page.enable');
+  // El descargo ya aceptado, para que no tape las capturas
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: "try { localStorage.setItem('estiba:descargo:v1', '2026-12-18') } catch {}" });
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: mobile ? 3 : 1.5, mobile });
   const medio = async (oscuro, media = '') => {
     await send('Emulation.setEmulatedMedia', {
