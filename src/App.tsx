@@ -12,6 +12,12 @@ import { Aviso, abrirDescargo } from './components/Aviso';
 
 const PREFIJO = '#p=';
 
+/**
+ * Dentro de una suite con datos de clientes (servida en /m/…), lo capturado no se escribe en la
+ * dirección: quedaría sin cifrar en el historial del navegador. El enlace solo se arma al copiarlo.
+ */
+const EN_SUITE = import.meta.env.BASE_URL.startsWith('/m/');
+
 function usarOscuro() {
   const [oscuro, setOscuro] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches);
   useEffect(() => {
@@ -37,6 +43,7 @@ export function App() {
   const [vistaPedida, setVistaPedida] = useState(0);
   const [aviso, setAviso] = useState<string | null>(null);
   const [privacidad, setPrivacidad] = useState(false);
+  const enlace = useRef('');
   const oscuro = usarOscuro();
   const contenedor = CONTENEDORES[tipo];
 
@@ -72,7 +79,7 @@ export function App() {
     }
   }, [avisar]);
 
-  // Cada cambio: recalcular en el Worker y guardar el plan en el enlace
+  // Cada cambio: recalcular en el Worker y guardar el plan en la dirección (salvo en una suite)
   useEffect(() => {
     if (!listo) return;
     setCalculando(true);
@@ -88,10 +95,23 @@ export function App() {
         setRespuesta(r);
         setCual((c) => Math.min(c, Math.max(0, r.resultado.cargas.length - 1)));
       });
-      void codificar({ contenedor: tipo, renglones }).then((c) => history.replaceState(null, '', PREFIJO + c));
+      void codificar({ contenedor: tipo, renglones }).then((c) => {
+        enlace.current = `${location.origin}${location.pathname}${PREFIJO}${c}`;
+        if (!EN_SUITE) history.replaceState(null, '', PREFIJO + c);
+        else if (location.hash) history.replaceState(null, '', location.pathname);
+      });
     }, 220);
     return () => clearTimeout(t);
   }, [tipo, renglones, listo]);
+
+  const propio = listo && !EJEMPLOS.some((e) => e.renglones === renglones);
+  // En una suite, recargar no recupera lo capturado: se avisa antes de salir.
+  useEffect(() => {
+    if (!EN_SUITE || !propio) return;
+    const alSalir = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener('beforeunload', alSalir);
+    return () => window.removeEventListener('beforeunload', alSalir);
+  }, [propio]);
 
   const resultado = respuesta?.resultado ?? null;
   const carga = resultado?.cargas[cual] ?? null;
@@ -138,10 +158,11 @@ export function App() {
 
   const compartir = async () => {
     try {
-      await navigator.clipboard.writeText(location.href);
+      await navigator.clipboard.writeText(enlace.current || location.href);
       avisar('Enlace copiado. Quien lo abra verá esta misma carga.');
     } catch {
-      avisar('No pude copiar; copia la dirección de la barra del navegador.');
+      if (EN_SUITE) window.prompt('Copia este enlace:', enlace.current);
+      else avisar('No pude copiar; copia la dirección de la barra del navegador.');
     }
   };
 
@@ -393,7 +414,7 @@ function Privacidad({ abierto, cerrar }: { abierto: boolean; cerrar: () => void 
     <dialog ref={ref} className="dialogo" onClose={cerrar} aria-labelledby="titulo-privacidad">
       <h2 id="titulo-privacidad">Aviso de privacidad</h2>
       <p>Estiba no pide datos personales ni tiene cuentas, cookies, analítica o servidor propio. La carga que capturas se procesa solo en tu navegador. Lo único que se guarda, en tu propio navegador, es la fecha en que aceptaste el descargo de responsabilidad, para no volver a pedírtelo.</p>
-      <p>El plan se guarda en la dirección de la página, después del signo #. Esa parte no se manda a ningún servidor: solo la ve quien tenga el enlace. Si lo compartes, quien lo abra verá la misma carga.</p>
+      <p>{EN_SUITE ? 'El plan no se guarda: al cerrar o recargar se pierde. Si copias el enlace, el plan va en él, después del signo #.' : 'El plan se guarda en la dirección de la página, después del signo #.'} Esa parte no se manda a ningún servidor: solo la ve quien tenga el enlace. Si lo compartes, quien lo abra verá la misma carga.</p>
       <p>Los archivos CSV que importas se leen en tu equipo y no se suben. El sitio se publica en GitHub Pages, que como cualquier servidor web puede registrar la dirección IP de quien lo visita.</p>
       <p>Como no guardamos datos tuyos, no hay nada que consultar, corregir o borrar (derechos ARCO). Dudas: abre un reporte en el repositorio del proyecto.</p>
       <form method="dialog">
