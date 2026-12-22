@@ -1,3 +1,5 @@
+<img src="public/favicon.svg" width="72" height="72" alt="">
+
 # Estiba
 
 **Planificador de acomodo de carga en contenedores marítimos.** Capturas tus cajas y tarimas (o las importas de un CSV), eliges un contenedor de 20', 40' o 40' HC, y Estiba las acomoda respetando si se pueden voltear, si aguantan algo encima y cuánto peso. Centra el peso, te dice cuántos contenedores hacen falta si no cabe todo, lo muestra en 3D paso a paso desde la puerta y saca una hoja de carga para imprimir. Todo se calcula en tu navegador: no se sube nada.

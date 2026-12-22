@@ -185,10 +185,7 @@ export function App() {
       <div className="app">
         <header className="barra">
           <div className="marca">
-            <svg viewBox="0 0 32 32" aria-hidden="true" className="logo">
-              <rect x="2" y="7" width="28" height="18" rx="2" />
-              <path d="M8 7v18M14 7v18M20 7v18M26 7v18" />
-            </svg>
+            <img className="marca__logo" src="favicon.svg" alt="" width="42" height="42" />
             <div>
               <h1>Estiba</h1>
               <p className="tenue">Acomodo de carga en contenedores</p>

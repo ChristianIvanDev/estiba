@@ -222,18 +222,6 @@ a {
   font-size: 0.8rem;
 }
 
-.logo {
-  width: 34px;
-  height: 34px;
-  fill: var(--marca);
-  stroke: var(--superficie);
-  stroke-width: 1.6;
-}
-
-.logo rect {
-  stroke: none;
-}
-
 .tipos {
   display: flex;
   gap: 4px;
