@@ -415,7 +415,7 @@ function Privacidad({ abierto, cerrar }: { abierto: boolean; cerrar: () => void 
       <h2 id="titulo-privacidad">Aviso de privacidad</h2>
       <p>Estiba no pide datos personales ni tiene cuentas, cookies, analítica o servidor propio. La carga que capturas se procesa solo en tu navegador. Lo único que se guarda, en tu propio navegador, es la fecha en que aceptaste el descargo de responsabilidad, para no volver a pedírtelo.</p>
       <p>{EN_SUITE ? 'El plan no se guarda: al cerrar o recargar se pierde. Si copias el enlace, el plan va en él, después del signo #.' : 'El plan se guarda en la dirección de la página, después del signo #.'} Esa parte no se manda a ningún servidor: solo la ve quien tenga el enlace. Si lo compartes, quien lo abra verá la misma carga.</p>
-      <p>Los archivos CSV que importas se leen en tu equipo y no se suben. El sitio se publica en GitHub Pages, que como cualquier servidor web puede registrar la dirección IP de quien lo visita.</p>
+      <p>Los archivos CSV que importas se leen en tu equipo y no se suben. {EN_SUITE ? 'El alojamiento del sitio' : 'El sitio se publica en GitHub Pages, que'} como cualquier servidor web puede registrar la dirección IP de quien lo visita.</p>
       <p>Como no guardamos datos tuyos, no hay nada que consultar, corregir o borrar (derechos ARCO). Dudas: abre un reporte en el repositorio del proyecto.</p>
       <form method="dialog">
         <button className="boton primario">Entendido</button>
