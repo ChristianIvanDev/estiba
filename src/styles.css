@@ -9,6 +9,7 @@
   --tenue: #5c6168;
   --borde: #d6d2c6;
   --marca: #c4512a; /* naranja corten de contenedor */
+  --marca-texto: #a74524; /* la marca, legible en letra chica */
   --marca-suave: #f6dfd3;
   --sobre-marca: #ffffff;
   --acero: #2f5d86;
@@ -31,6 +32,7 @@
     --tenue: #9aa0a8;
     --borde: #30353c;
     --marca: #ec7a4c;
+    --marca-texto: #ec7a4c;
     --marca-suave: #3b2419;
     --sobre-marca: #1a0d06;
     --acero: #7fb0dc;
@@ -259,7 +261,7 @@ a {
 }
 
 .tipo.activo strong {
-  color: var(--marca);
+  color: var(--marca-texto);
 }
 
 .acciones {
@@ -1012,4 +1014,11 @@ a {
   * {
     transition: none !important;
   }
+}
+
+.sin-3d {
+  max-width: 34ch;
+  margin: 0 auto;
+  padding: 96px 16px;
+  text-align: center;
 }

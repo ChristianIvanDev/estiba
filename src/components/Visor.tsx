@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import type { Contenedor } from '../core/contenedores';
@@ -29,6 +29,7 @@ const TARIMA = 14; // cm de base de madera que se dibuja en las tarimas
  */
 export function Visor({ contenedor, carga, renglones, paso, vista, vistaPedida, oscuro }: Props) {
   const lienzo = useRef<HTMLDivElement>(null);
+  const [sin3d, setSin3d] = useState(false);
   const motor = useRef<{
     renderer: THREE.WebGLRenderer;
     scene: THREE.Scene;
@@ -47,7 +48,14 @@ export function Visor({ contenedor, carga, renglones, paso, vista, vistaPedida, 
   // Montar la escena una vez
   useEffect(() => {
     const host = lienzo.current!;
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    // Hay equipos y navegadores sin 3D: ahí lo demás sigue sirviendo.
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('webgl2', { antialias: true, alpha: true });
+    if (!context) {
+      setSin3d(true);
+      return;
+    }
+    const renderer = new THREE.WebGLRenderer({ canvas, context, antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     host.appendChild(renderer.domElement);
     renderer.domElement.setAttribute('aria-hidden', 'true');
@@ -112,7 +120,8 @@ export function Visor({ contenedor, carga, renglones, paso, vista, vistaPedida, 
 
   // El contenedor: piso, aristas y la puerta
   useEffect(() => {
-    const m = motor.current!;
+    const m = motor.current;
+    if (!m) return;
     limpiar(m.grupoCont);
     const L = contenedor.largo * M;
     const A = contenedor.ancho * M;
@@ -152,7 +161,8 @@ export function Visor({ contenedor, carga, renglones, paso, vista, vistaPedida, 
 
   // La carga: una malla por instancias para las piezas, otra para las bases de tarima y las aristas juntas
   useEffect(() => {
-    const m = motor.current!;
+    const m = motor.current;
+    if (!m) return;
     limpiar(m.grupoCarga);
     m.cuerpos = m.bordes = m.tarimas = null;
     if (!carga || !carga.colocadas.length) {
@@ -205,7 +215,8 @@ export function Visor({ contenedor, carga, renglones, paso, vista, vistaPedida, 
 
   // Qué tanto se ve: las primeras `paso` piezas, y un marco en la última
   useEffect(() => {
-    const m = motor.current!;
+    const m = motor.current;
+    if (!m) return;
     const n = carga ? Math.min(paso, carga.colocadas.length) : 0;
     if (m.cuerpos) m.cuerpos.count = n;
     if (m.bordes) m.bordes.geometry.setDrawRange(0, n * 24);
@@ -222,7 +233,8 @@ export function Visor({ contenedor, carga, renglones, paso, vista, vistaPedida, 
 
   // La cámara
   useEffect(() => {
-    const m = motor.current!;
+    const m = motor.current;
+    if (!m) return;
     m.ajustar = () => {
     const L = contenedor.largo * M;
     const A = contenedor.ancho * M;
@@ -254,7 +266,11 @@ export function Visor({ contenedor, carga, renglones, paso, vista, vistaPedida, 
     m.ajustar();
   }, [contenedor, vista, vistaPedida]);
 
-  return <div className="visor-lienzo" ref={lienzo} />;
+  return (
+    <div className="visor-lienzo" ref={lienzo}>
+      {sin3d && <p className="sin-3d">Este navegador no puede mostrar el 3D. El acomodo y sus cifras sí están calculados.</p>}
+    </div>
+  );
 }
 
 function limpiar(g: THREE.Group) {
